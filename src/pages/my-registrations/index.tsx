@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Button, ScrollView } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import classNames from 'classnames';
 import { Registration, RegistrationStatus } from '@/types';
-import { mockMyRegistrations } from '@/data/mock';
+import { useAppStore } from '@/store';
 import StatusTag from '@/components/StatusTag';
 import EmptyState from '@/components/EmptyState';
 import styles from './index.module.scss';
@@ -18,19 +18,27 @@ const statusTabs: { key: string; label: string; status?: RegistrationStatus }[] 
 
 const MyRegistrationsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState('all');
-  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const storeRegistrations = useAppStore((state) => state.registrations);
+  const updateRegistrationStatus = useAppStore((state) => state.updateRegistrationStatus);
+
+  const loadData = () => {
+    console.log('[MyRegistrations] 刷新我的报名数据');
+  };
+
+  useDidShow(() => {
+    loadData();
+  });
 
   useEffect(() => {
-    console.log('[MyRegistrations] 加载我的报名');
-    setRegistrations(mockMyRegistrations);
+    loadData();
   }, []);
 
   const filteredRegistrations = useMemo(() => {
     if (activeTab === 'all') {
-      return registrations;
+      return storeRegistrations;
     }
-    return registrations.filter((item) => item.status === activeTab);
-  }, [activeTab, registrations]);
+    return storeRegistrations.filter((item) => item.status === activeTab);
+  }, [activeTab, storeRegistrations]);
 
   const handleViewDetail = (registration: Registration) => {
     console.log('[MyRegistrations] 查看报名详情:', registration.id);
@@ -46,12 +54,7 @@ const MyRegistrationsPage: React.FC = () => {
       content: '确定要取消这个报名吗？',
       success: (res) => {
         if (res.confirm) {
-          const updated = registrations.map((item) =>
-            item.id === registration.id
-              ? { ...item, status: 'cancelled' as RegistrationStatus }
-              : item
-          );
-          setRegistrations(updated);
+          updateRegistrationStatus(registration.id, 'cancelled');
           Taro.showToast({ title: '已取消报名', icon: 'success' });
         }
       }
@@ -182,6 +185,10 @@ const MyRegistrationsPage: React.FC = () => {
                   <Text className={styles.infoValue}>{registration.familyName}</Text>
                 </View>
                 <View className={styles.infoRow}>
+                  <Text className={styles.infoLabel}>联系电话</Text>
+                  <Text className={styles.infoValue}>{registration.contactPhone}</Text>
+                </View>
+                <View className={styles.infoRow}>
                   <Text className={styles.infoLabel}>参与人数</Text>
                   <Text className={styles.infoValue}>
                     {registration.memberCount} 人
@@ -193,10 +200,27 @@ const MyRegistrationsPage: React.FC = () => {
                       )}
                   </Text>
                 </View>
-                <View className={styles.infoRow}>
-                  <Text className={styles.infoLabel}>报名时间</Text>
-                  <Text className={styles.infoValue}>{registration.createdAt}</Text>
+                <View className={styles.membersSection}>
+                  <Text className={styles.infoLabel}>家庭成员</Text>
+                  <View className={styles.membersList}>
+                    {registration.members.map((m, idx) => (
+                      <View key={idx} className={styles.memberItem}>
+                        <Text className={styles.memberName}>{m.name}</Text>
+                        <Text className={styles.memberMeta}>
+                          {m.relationship} · {m.age}岁 · {m.gender === 'male' ? '男' : '女'}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
+                {registration.equipmentList && registration.equipmentList.length > 0 && (
+                  <View className={styles.infoRow}>
+                    <Text className={styles.infoLabel}>自带装备</Text>
+                    <Text className={styles.infoValue}>
+                      {registration.equipmentList.join('、')}
+                    </Text>
+                  </View>
+                )}
                 {registration.specialRequirements && (
                   <View className={styles.infoRow}>
                     <Text className={styles.infoLabel}>特殊需求</Text>
@@ -205,6 +229,10 @@ const MyRegistrationsPage: React.FC = () => {
                     </Text>
                   </View>
                 )}
+                <View className={styles.infoRow}>
+                  <Text className={styles.infoLabel}>报名时间</Text>
+                  <Text className={styles.infoValue}>{registration.createdAt}</Text>
+                </View>
               </View>
 
               <View className={styles.cardFooter}>

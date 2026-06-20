@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Image, Button, ScrollView } from '@tarojs/components';
-import Taro, { useRouter } from '@tarojs/taro';
+import Taro, { useRouter, useDidShow } from '@tarojs/taro';
 import classNames from 'classnames';
 import { Activity } from '@/types';
-import { mockActivities } from '@/data/mock';
+import { useAppStore } from '@/store';
 import styles from './index.module.scss';
 
 const ActivityDetailPage: React.FC = () => {
@@ -11,18 +11,46 @@ const ActivityDetailPage: React.FC = () => {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
 
+  const getActivityById = useAppStore((state) => state.getActivityById);
+  const allPhotos = useAppStore((state) => state.photos);
+  const allFeedbacks = useAppStore((state) => state.feedbacks);
+
   const activityId = useMemo(() => router.params.id || '1', [router.params.id]);
 
-  useEffect(() => {
+  const photos = useMemo(
+    () => allPhotos.filter((p) => p.activityId === activityId),
+    [allPhotos, activityId]
+  );
+
+  const feedbacks = useMemo(
+    () => allFeedbacks.filter((f) => f.activityId === activityId),
+    [allFeedbacks, activityId]
+  );
+
+  const avgRating = useMemo(() => {
+    if (feedbacks.length === 0) return 0;
+    const sum = feedbacks.reduce((acc, f) => acc + f.rating, 0);
+    return (sum / feedbacks.length).toFixed(1);
+  }, [feedbacks]);
+
+  const loadData = () => {
     console.log('[ActivityDetail] 加载活动详情，活动ID:', activityId);
-    const found = mockActivities.find((item) => item.id === activityId);
+    const found = getActivityById(activityId);
     if (found) {
       setActivity(found);
       Taro.setNavigationBarTitle({ title: found.title });
     } else {
       Taro.showToast({ title: '活动不存在', icon: 'none' });
     }
-  }, [activityId]);
+  };
+
+  useDidShow(() => {
+    loadData();
+  });
+
+  useEffect(() => {
+    loadData();
+  }, [activityId, getActivityById]);
 
   const handleFavorite = () => {
     console.log('[ActivityDetail] 收藏活动');
@@ -212,6 +240,95 @@ const ActivityDetailPage: React.FC = () => {
               </Button>
             </View>
           </View>
+
+          {photos.length > 0 && (
+            <View className={styles.section}>
+              <View className={styles.sectionHeader}>
+                <Text className={styles.sectionTitle}>
+                  <Text className={styles.sectionIcon}>📸</Text>
+                  活动照片
+                </Text>
+                <Text
+                  className={styles.sectionMore}
+                  onClick={() =>
+                    Taro.navigateTo({
+                      url: `/pages/photo-upload/index?activityId=${activity.id}`
+                    })
+                  }
+                >
+                  查看全部 ({photos.length}) →
+                </Text>
+              </View>
+              <View className={styles.photoWall}>
+                {photos.slice(0, 6).map((photo) => (
+                  <View
+                    key={photo.id}
+                    className={styles.photoItem}
+                    onClick={() =>
+                      Taro.previewImage({
+                        current: photo.url,
+                        urls: photos.map((p) => p.url)
+                      })
+                    }
+                  >
+                    <Image src={photo.url} mode="aspectFill" className={styles.photoImg} />
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {feedbacks.length > 0 && (
+            <View className={styles.section}>
+              <View className={styles.sectionHeader}>
+                <Text className={styles.sectionTitle}>
+                  <Text className={styles.sectionIcon}>💬</Text>
+                  用户评价
+                </Text>
+                <View style={{ display: 'flex', alignItems: 'center' }}>
+                  {avgRating > 0 && (
+                    <Text style={{ color: '#F59E0B', fontSize: 26, marginRight: 8 }}>
+                      ★ {avgRating}
+                    </Text>
+                  )}
+                  <Text
+                    className={styles.sectionMore}
+                    onClick={() =>
+                      Taro.navigateTo({
+                        url: `/pages/feedback/index?activityId=${activity.id}`
+                      })
+                    }
+                  >
+                    全部 ({feedbacks.length}) →
+                  </Text>
+                </View>
+              </View>
+              <View className={styles.feedbackList}>
+                {feedbacks.slice(0, 3).map((fb) => (
+                  <View key={fb.id} className={styles.feedbackItem}>
+                    <View className={styles.feedbackHeader}>
+                      <View className={styles.feedbackUser}>
+                        <View className={styles.feedbackAvatar}>
+                          {fb.userName.charAt(0)}
+                        </View>
+                        <View>
+                          <Text className={styles.feedbackName}>{fb.userName}</Text>
+                          <Text className={styles.feedbackTime}>{fb.createdAt}</Text>
+                        </View>
+                      </View>
+                      <View style={{ color: '#F59E0B', fontSize: 24 }}>
+                        {'★'.repeat(fb.rating)}
+                        <Text style={{ color: '#D1D5DB' }}>
+                          {'★'.repeat(5 - fb.rating)}
+                        </Text>
+                      </View>
+                    </View>
+                    <Text className={styles.feedbackContent}>{fb.content}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
         </View>
       </ScrollView>
 

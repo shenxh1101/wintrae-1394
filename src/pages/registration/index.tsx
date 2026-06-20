@@ -10,8 +10,8 @@ import {
 } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classNames from 'classnames';
-import { Activity, FamilyMember } from '@/types';
-import { mockActivities } from '@/data/mock';
+import { Activity, Registration, FamilyMember, RegistrationStatus } from '@/types';
+import { useAppStore } from '@/store';
 import styles from './index.module.scss';
 
 interface MemberForm {
@@ -26,6 +26,8 @@ const RegistrationPage: React.FC = () => {
   const router = useRouter();
   const [activity, setActivity] = useState<Activity | null>(null);
   const [isWaitlist, setIsWaitlist] = useState(false);
+  const addRegistration = useAppStore((state) => state.addRegistration);
+  const getActivityById = useAppStore((state) => state.getActivityById);
 
   const [familyName, setFamilyName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
@@ -50,12 +52,12 @@ const RegistrationPage: React.FC = () => {
 
   useEffect(() => {
     console.log('[Registration] 加载报名页面，活动ID:', activityId);
-    const found = mockActivities.find((item) => item.id === activityId);
+    const found = getActivityById(activityId);
     if (found) {
       setActivity(found);
       setIsWaitlist(isWaitlistParam || found.status === 'full');
     }
-  }, [activityId, isWaitlistParam]);
+  }, [activityId, isWaitlistParam, getActivityById]);
 
   const totalPrice = useMemo(() => {
     if (!activity) return 0;
@@ -150,6 +152,7 @@ const RegistrationPage: React.FC = () => {
       Taro.showToast({ title: '请至少添加一位成员', icon: 'none' });
       return;
     }
+    if (!activity) return;
 
     Taro.showModal({
       title: isWaitlist ? '确认候补' : '确认报名',
@@ -157,7 +160,36 @@ const RegistrationPage: React.FC = () => {
       success: (res) => {
         if (res.confirm) {
           Taro.showLoading({ title: '提交中...' });
+
+          const validMembers: FamilyMember[] = members
+            .filter((m) => m.name.trim() !== '')
+            .map((m, idx) => ({
+              id: `new-${Date.now()}-${idx}`,
+              name: m.name.trim(),
+              relationship: m.relationship,
+              age: parseInt(m.age) || 0,
+              gender: (m.gender as 'male' | 'female') || 'male'
+            }));
+
+          const newRegistration: Registration = {
+            id: `reg-${Date.now()}`,
+            activityId: activity.id,
+            activityTitle: activity.title,
+            familyName: familyName.trim(),
+            contactPhone: contactPhone.trim(),
+            members: validMembers,
+            memberCount: validMembers.length,
+            equipmentList: selectedEquipment,
+            specialRequirements: specialRequirements.trim(),
+            totalPrice: totalPrice,
+            status: isWaitlist ? 'waitlist' : 'pending',
+            waitlistPosition: isWaitlist ? 1 : undefined,
+            createdAt: new Date().toLocaleString('zh-CN'),
+            checkedIn: false
+          };
+
           setTimeout(() => {
+            addRegistration(newRegistration);
             Taro.hideLoading();
             Taro.showToast({
               title: isWaitlist ? '候补成功' : '报名提交成功',
@@ -166,7 +198,7 @@ const RegistrationPage: React.FC = () => {
             setTimeout(() => {
               Taro.switchTab({ url: '/pages/my-registrations/index' });
             }, 1500);
-          }, 1000);
+          }, 800);
         }
       }
     });

@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Image, ScrollView, Button } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import { Activity } from '@/types';
-import { mockOrganizerActivities, mockCurrentUser, mockAllRegistrations } from '@/data/mock';
+import { mockOrganizerActivities, mockCurrentUser } from '@/data/mock';
+import { useAppStore } from '@/store';
 import EmptyState from '@/components/EmptyState';
 import styles from './index.module.scss';
 
@@ -15,25 +16,30 @@ interface QuickAction {
 
 const OrganizerPage: React.FC = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
-  const [stats, setStats] = useState({
-    activityCount: 0,
-    registrationCount: 0,
-    pendingCount: 0
+  const storeActivities = useAppStore((state) => state.activities);
+  const registrations = useAppStore((state) => state.registrations);
+
+  const stats = useMemo(() => {
+    return {
+      activityCount: storeActivities.length,
+      registrationCount: registrations.length,
+      pendingCount: registrations.filter((r) => r.status === 'pending').length,
+      waitlistCount: registrations.filter((r) => r.status === 'waitlist').length
+    };
+  }, [storeActivities, registrations]);
+
+  const loadData = () => {
+    console.log('[Organizer] 刷新管理中心数据');
+    setActivities(storeActivities.slice(0, 5));
+  };
+
+  useDidShow(() => {
+    loadData();
   });
 
   useEffect(() => {
-    console.log('[Organizer] 加载管理中心数据');
-    setActivities(mockOrganizerActivities);
-    
-    const totalRegistrations = mockAllRegistrations.length;
-    const pendingCount = mockAllRegistrations.filter(r => r.status === 'pending').length;
-    
-    setStats({
-      activityCount: mockOrganizerActivities.length,
-      registrationCount: totalRegistrations,
-      pendingCount: pendingCount
-    });
-  }, []);
+    loadData();
+  }, [storeActivities, registrations]);
 
   const quickActions: QuickAction[] = [
     { icon: '📝', text: '发布活动', path: '/pages/activity-publish/index' },
@@ -102,6 +108,10 @@ const OrganizerPage: React.FC = () => {
         <View className={styles.statItem}>
           <Text className={styles.statNumber}>{stats.pendingCount}</Text>
           <Text className={styles.statLabel}>待审核</Text>
+        </View>
+        <View className={styles.statItem}>
+          <Text className={styles.statNumber}>{stats.waitlistCount}</Text>
+          <Text className={styles.statLabel}>候补中</Text>
         </View>
       </View>
 

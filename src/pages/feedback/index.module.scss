@@ -3,44 +3,187 @@
 .container {
   min-height: 100vh;
   background-color: $color-bg-page;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: $page-padding;
+  padding-bottom: $spacing-xl;
 }
 
-.icon {
-  font-size: 160rpx;
-  margin-bottom: $spacing-lg;
+.activityPicker {
+  background: $color-bg-card;
+  padding: $spacing-md $page-padding;
+  border-bottom: 1rpx solid $color-divider;
 }
 
-.title {
-  font-size: $font-size-xl;
+.pickerLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-xs;
+}
+
+.pickerSelect {
+  background: $color-bg-hover;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-sm;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.formCard {
+  background: $color-bg-card;
+  margin: $spacing-lg $page-padding;
+  padding: $spacing-xl;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.formSection {
+  margin-bottom: $spacing-xl;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.sectionTitle {
+  font-size: $font-size-md;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
+  margin-bottom: $spacing-md;
+  display: block;
+}
+
+.starsRow {
+  display: flex;
+  gap: $spacing-md;
   margin-bottom: $spacing-sm;
 }
 
-.desc {
-  font-size: $font-size-md;
-  color: $color-text-secondary;
-  text-align: center;
-  line-height: $line-height-loose;
-  margin-bottom: $spacing-xl;
+.star {
+  font-size: 64rpx;
+  color: #D1D5DB;
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &.active {
+    color: #F59E0B;
+  }
 }
 
-.btn {
+.ratingText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-left: $spacing-sm;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 240rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-loose;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+.textareaCount {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: right;
+  margin-top: $spacing-xs;
+}
+
+.submitBtn {
   @include button-reset;
-  padding: 0 $spacing-xl * 2;
+  width: 100%;
   height: $button-height-lg;
   background: $color-primary;
   color: $color-text-white;
   font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
   border-radius: $radius-button;
 
   &:active {
     opacity: 0.8;
     transform: scale(0.98);
   }
+}
+
+.feedbackList {
+  padding: 0 $page-padding $spacing-lg;
+}
+
+.feedbackItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.feedbackHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: $spacing-md;
+}
+
+.userInfo {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  margin-right: $spacing-sm;
+  background: $color-bg-hover;
+}
+
+.userName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  display: block;
+}
+
+.feedbackTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.starsSmall {
+  font-size: 28rpx;
+  color: #F59E0B;
+}
+
+.starsSmallGray {
+  font-size: 28rpx;
+  color: #D1D5DB;
+}
+
+.feedbackContent {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+}
+
+.sectionHeader {
+  padding: $spacing-lg $page-padding $spacing-sm;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionCount {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-normal;
 }

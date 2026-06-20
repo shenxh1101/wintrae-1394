@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Input, ScrollView } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import classNames from 'classnames';
-import { Activity } from '@/types';
-import { mockActivities } from '@/data/mock';
+import { useAppStore } from '@/store';
 import ActivityCard from '@/components/ActivityCard';
 import EmptyState from '@/components/EmptyState';
 import styles from './index.module.scss';
@@ -13,17 +12,10 @@ const categories = ['全部', '热门', '星空', '森林', '海边', '农场', 
 const HomePage: React.FC = () => {
   const [searchText, setSearchText] = useState('');
   const [activeCategory, setActiveCategory] = useState('全部');
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [filteredActivities, setFilteredActivities] = useState<Activity[]>([]);
+  const storeActivities = useAppStore((state) => state.activities);
 
-  useEffect(() => {
-    console.log('[Home] 加载活动列表');
-    setActivities(mockActivities);
-    setFilteredActivities(mockActivities);
-  }, []);
-
-  useEffect(() => {
-    let result = activities;
+  const filteredActivities = useMemo(() => {
+    let result = storeActivities;
 
     if (searchText) {
       result = result.filter(
@@ -39,19 +31,21 @@ const HomePage: React.FC = () => {
       );
     }
 
-    setFilteredActivities(result);
-    console.log('[Home] 筛选后活动数量:', result.length);
-  }, [searchText, activeCategory, activities]);
+    return result;
+  }, [searchText, activeCategory, storeActivities]);
+
+  useDidShow(() => {
+    console.log('[Home] 页面显示，活动数量:', storeActivities.length);
+  });
 
   const handlePullDownRefresh = () => {
     console.log('[Home] 下拉刷新');
     Taro.showLoading({ title: '刷新中...' });
     setTimeout(() => {
-      setActivities([...mockActivities]);
       Taro.hideLoading();
       Taro.stopPullDownRefresh();
       Taro.showToast({ title: '刷新成功', icon: 'success' });
-    }, 1000);
+    }, 800);
   };
 
   useEffect(() => {

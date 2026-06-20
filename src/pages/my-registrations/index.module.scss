@@ -167,3 +167,34 @@
   font-size: $font-size-xs;
   margin-left: $spacing-sm;
 }
+
+.membersSection {
+  margin-bottom: $spacing-sm;
+}
+
+.membersList {
+  margin-top: $spacing-xs;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.memberItem {
+  background: $color-bg-hover;
+  padding: $spacing-sm $spacing-md;
+  border-radius: $radius-sm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.memberName {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.memberMeta {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
