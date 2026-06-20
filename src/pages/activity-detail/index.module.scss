@@ -1,0 +1,385 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  min-height: 100vh;
+  background-color: $color-bg-page;
+  padding-bottom: 160rpx;
+}
+
+.cover {
+  width: 100%;
+  height: 420rpx;
+  position: relative;
+}
+
+.coverImage {
+  width: 100%;
+  height: 100%;
+}
+
+.coverOverlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 160rpx;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+}
+
+.coverTitle {
+  position: absolute;
+  bottom: $spacing-lg;
+  left: $page-padding;
+  right: $page-padding;
+  color: $color-text-white;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  z-index: 2;
+  @include text-ellipsis-multi(2);
+}
+
+.content {
+  padding: 0 $page-padding;
+}
+
+.infoCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-top: -$spacing-lg;
+  position: relative;
+  z-index: 2;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-lg;
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: $spacing-md;
+}
+
+.price {
+  font-size: 48rpx;
+  font-weight: $font-weight-bold;
+  color: $color-price;
+}
+
+.priceUnit {
+  font-size: $font-size-sm;
+  color: $color-price;
+  margin-left: 4rpx;
+}
+
+.originalPrice {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  text-decoration: line-through;
+  margin-left: $spacing-md;
+}
+
+.slotInfo {
+  margin-left: auto;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.infoGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-md 0;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.infoItem {
+  width: 50%;
+  display: flex;
+  align-items: flex-start;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.infoIcon {
+  margin-right: $spacing-sm;
+  font-size: $font-size-md;
+}
+
+.infoValue {
+  flex: 1;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.section {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.sectionIcon {
+  margin-right: $spacing-sm;
+  font-size: $font-size-lg;
+}
+
+.highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.highlightTag {
+  padding: $spacing-xs $spacing-md;
+  background: $color-tag-bg;
+  color: $color-tag-text;
+  font-size: $font-size-sm;
+  border-radius: $radius-sm;
+}
+
+.description {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+}
+
+.itinerary {
+  position: relative;
+}
+
+.itineraryItem {
+  display: flex;
+  padding-bottom: $spacing-lg;
+  position: relative;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 56rpx;
+    top: 48rpx;
+    bottom: 0;
+    width: 2rpx;
+    background: $color-divider;
+  }
+}
+
+.dayBadge {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: $radius-round;
+  background: $color-primary;
+  color: $color-text-white;
+  font-size: $font-size-xs;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+}
+
+.itineraryContent {
+  flex: 1;
+}
+
+.itineraryTime {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+  margin-bottom: 4rpx;
+}
+
+.itineraryTitle {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  margin-bottom: 4rpx;
+}
+
+.itineraryDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  line-height: $line-height-normal;
+}
+
+.noticeList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.noticeItem {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: $spacing-sm;
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.noticeDot {
+  color: $color-primary;
+  margin-right: $spacing-sm;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+}
+
+.equipmentList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.equipmentItem {
+  display: flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.equipmentIcon {
+  margin-right: $spacing-xs;
+}
+
+.organizer {
+  display: flex;
+  align-items: center;
+}
+
+.organizerAvatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: $radius-round;
+  margin-right: $spacing-md;
+}
+
+.organizerInfo {
+  flex: 1;
+}
+
+.organizerName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: 4rpx;
+}
+
+.organizerDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.contactBtn {
+  @include button-reset;
+  padding: $spacing-sm $spacing-lg;
+  background: $color-primary;
+  color: $color-text-white;
+  font-size: $font-size-sm;
+  border-radius: $radius-button;
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: $color-bg-card;
+  padding: $spacing-md $page-padding;
+  padding-bottom: calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.06);
+  z-index: 100;
+}
+
+.bottomPrice {
+  flex: 1;
+}
+
+.bottomPriceText {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-price;
+}
+
+.bottomPriceUnit {
+  font-size: $font-size-sm;
+  color: $color-price;
+  margin-left: 4rpx;
+}
+
+.bottomPriceDesc {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 2rpx;
+}
+
+.bottomActions {
+  display: flex;
+  gap: $spacing-sm;
+}
+
+.bookBtn {
+  @include button-reset;
+  padding: 0 $spacing-xl;
+  height: $button-height-lg;
+  background: $color-primary;
+  color: $color-text-white;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  border-radius: $radius-button;
+
+  &:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  &.disabled {
+    background: $color-text-disabled;
+    color: $color-text-white;
+  }
+
+  &.waitlist {
+    background: $color-secondary;
+  }
+}
+
+.favoriteBtn {
+  @include button-reset;
+  width: $button-height-lg;
+  height: $button-height-lg;
+  background: $color-bg-hover;
+  border-radius: $radius-button;
+  font-size: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:active {
+    opacity: 0.8;
+  }
+}

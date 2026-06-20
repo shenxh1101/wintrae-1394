@@ -1,0 +1,41 @@
+@use '@/styles/variables.scss' as *;
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 20rpx;
+  font-size: $font-size-xs;
+  border-radius: $radius-round;
+  white-space: nowrap;
+
+  &.pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: $color-warning;
+  }
+
+  &.approved {
+    background: $color-tag-bg;
+    color: $color-tag-text;
+  }
+
+  &.rejected {
+    background: rgba(239, 68, 68, 0.1);
+    color: $color-error;
+  }
+
+  &.waitlist {
+    background: rgba(59, 130, 246, 0.1);
+    color: $color-info;
+  }
+
+  &.cancelled {
+    background: $color-bg-hover;
+    color: $color-text-tertiary;
+  }
+
+  &.checked_in {
+    background: $color-tag-bg;
+    color: $color-tag-text;
+  }
+}
